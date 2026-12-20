@@ -81,7 +81,7 @@ in {
     };
   };
 
-  config = lib.mkIf cfg.enable {
+  config = lib.mkIf cfg.enable (lib.mkMerge [{
     # Tools for creating/refreshing the venv: `uv venv --python python3.12 .venv`
     # (a system python keeps the venv's interpreter from being garbage-collected).
     environment.systemPackages = [pkgs.uv pkgs.postgresql_17 mcpWrapper];
@@ -182,5 +182,11 @@ in {
       };
       econ-ingest-backup = mkTimer "Daily backup, 03:30" "*-*-* 03:30:00" {Persistent = true;};
     };
-  };
+  }
+  {
+    systemd.services.econ-ingest-alerts.serviceConfig.MemoryHigh = "3.5G";
+    systemd.services.econ-ingest-alerts.serviceConfig.OOMScoreAdjust = 300;
+    systemd.services.econ-ingest-embed.serviceConfig.MemoryHigh = "3.5G";
+    systemd.services.econ-ingest-embed.serviceConfig.OOMScoreAdjust = 300;
+  }]);
 }

@@ -32,7 +32,7 @@ in {
     };
   };
 
-  config = lib.mkIf cfg.enable {
+  config = lib.mkIf cfg.enable (lib.mkMerge [{
     environment.systemPackages = [pkgs.signal-cli];
 
     systemd.services = {
@@ -89,5 +89,11 @@ in {
       # Not Persistent: a briefing sent hours late after a reboot is worse than none.
       timerConfig.OnCalendar = cfg.time;
     };
-  };
+  }
+  {
+    systemd.services.econ-briefing.serviceConfig.MemoryHigh = "4G";
+    systemd.services.econ-briefing.serviceConfig.OOMScoreAdjust = 300;
+    systemd.services.econ-briefing-bridge.serviceConfig.MemoryHigh = "4G";
+    systemd.services.econ-briefing-bridge.serviceConfig.OOMScoreAdjust = 300;
+  }]);
 }
