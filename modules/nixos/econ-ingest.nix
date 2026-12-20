@@ -40,7 +40,7 @@
     after = ["econ-ingest-db.service"];
     requires = ["econ-ingest-db.service"];
     environment = env;
-    path = [pkgs.postgresql_17 pkgs.gzip pkgs.coreutils pkgs.findutils pkgs.curl];
+    path = [pkgs.postgresql_17 pkgs.gzip pkgs.coreutils pkgs.findutils pkgs.curl pkgs.restic];   # restic: optional off-host backup copy
     serviceConfig = common // {Type = "oneshot";} // script;
   };
   mkDaemon = description: exec: {
