@@ -31,16 +31,21 @@
     wantedBy = ["timers.target"];
     timerConfig = {OnCalendar = onCalendar;} // extra;
   };
+  # Every econ unit pushes "<unit> failed" to ntfy through econ-notify@ (deploy/econ-notify.sh: curl only, works with the DB down).
+  notifyOnFailure = ["econ-notify@%n.service"];
+
   mkOneshot = description: script: {
     inherit description;
+    onFailure = notifyOnFailure;
     after = ["econ-ingest-db.service"];
     requires = ["econ-ingest-db.service"];
     environment = env;
-    path = [pkgs.postgresql_17 pkgs.gzip pkgs.coreutils pkgs.findutils];
+    path = [pkgs.postgresql_17 pkgs.gzip pkgs.coreutils pkgs.findutils pkgs.curl];
     serviceConfig = common // {Type = "oneshot";} // script;
   };
   mkDaemon = description: exec: {
     inherit description;
+    onFailure = notifyOnFailure;
     wantedBy = ["multi-user.target"];
     after = ["network-online.target" "econ-ingest-db.service"];
     wants = ["network-online.target"];
@@ -98,6 +103,7 @@ in {
       # stays the single definition; this unit just brings it up at boot.
       econ-ingest-db = {
         description = "econ-ingest Postgres 17 + pgvector (docker compose)";
+        onFailure = notifyOnFailure;
         wantedBy = ["multi-user.target"];
         after = ["docker.service"];
         requires = ["docker.service"];
@@ -109,6 +115,23 @@ in {
           ExecStart = "${pkgs.docker}/bin/docker compose --env-file .env up -d --wait";
           ExecStop = "${pkgs.docker}/bin/docker compose --env-file .env stop";
           TimeoutStartSec = 120;
+        };
+      };
+
+      "econ-notify@" = {
+        description = "Failure notice for %i";
+        unitConfig = {
+          StartLimitIntervalSec = 3600;   # a flapping unit sends at most 5 notices an hour
+          StartLimitBurst = 5;
+        };
+        path = [pkgs.bash pkgs.curl pkgs.coreutils pkgs.gnused pkgs.systemd];
+        environment.ECON_ENV_FILE = "${cfg.repoDir}/.env";
+        serviceConfig = {
+          Type = "oneshot";
+          User = vars.user;
+          SupplementaryGroups = ["systemd-journal"];
+          WorkingDirectory = cfg.repoDir;
+          ExecStart = "${pkgs.bash}/bin/bash ${cfg.repoDir}/deploy/econ-notify.sh %i";
         };
       };
 
@@ -143,15 +166,9 @@ in {
       };
       econ-ingest-backup = mkOneshot "econ-ingest backup" {
         # Same script as deploy/econ-ingest-backup.service; backups land in ${cfg.repoDir}/backups.
-        ExecStart = pkgs.writeShellScript "econ-ingest-backup" ''
-          set -e
-          set -a; . ./.env; set +a
-          mkdir -p backups
-          pg_dump --schema=lab --schema=alert --schema=ops "$DATABASE_URL" | gzip > backups/ledger-$(date +%F).sql.gz
-          if [ "$(date +%u)" = 7 ]; then pg_dump "$DATABASE_URL" | gzip > backups/full-$(date +%F).sql.gz; fi
-          find backups -name 'ledger-*' -mtime +30 -delete
-          find backups -name 'full-*' -mtime +35 -delete
-        '';
+        # deploy/econ-ingest-backup.sh: pipefail, -Fc dumps verified (pg_restore --list + size floor) before rename,
+        # prune only with a fresh verified dump; optional BACKUP_OFFHOST_CMD / BACKUP_HEARTBEAT_URL from .env.
+        ExecStart = "${pkgs.bash}/bin/bash ${cfg.repoDir}/deploy/econ-ingest-backup.sh";
       };
     };
 

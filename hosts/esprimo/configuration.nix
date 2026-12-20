@@ -46,6 +46,10 @@
       enable = true;
       ntfy.baseUrl = "http://esprimo:2586";
     };
+    econBriefing = {
+      enable = true;
+      accountFile = "/home/${vars.user}/nixos-flake/secrets/signal.env";   # SIGNAL_ACCOUNT=..., git-ignored
+    };
     ssh = {
       enable = true;
       # TODO: switch to key-only auth once authorizedKeys are set for mytkom.
