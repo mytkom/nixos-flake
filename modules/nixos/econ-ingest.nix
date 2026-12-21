@@ -148,6 +148,9 @@ in {
           "-${bin} check-staleness"
           "-${bin} cross-check"
           "-${bin} company risk"
+          "-${bin} alerts replay --full"     # reconstructed monthly alert history for the web GUI replay (~20 s)
+          "-${bin} docs load"                # encyclopedia YAML -> catalog (web GUI)
+          "-${bin} docs refresh"             # encyclopedia statistics and crisis values (~2.5 min)
           "-${bin} extracts --limit 60"
           "-${bin} edinet update --days 10"
           "-${bin} dart update"

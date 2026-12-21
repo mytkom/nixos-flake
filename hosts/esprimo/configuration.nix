@@ -46,6 +46,7 @@
       enable = true;
       ntfy.baseUrl = "http://esprimo:2586";
     };
+    econWeb.enable = true;   # EDB web GUI, tailnet only (port 8790)
     econBriefing = {
       enable = true;
       accountFile = "/home/${vars.user}/nixos-flake/secrets/signal.env";   # SIGNAL_ACCOUNT=..., git-ignored

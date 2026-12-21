@@ -14,4 +14,5 @@
   selfhosted = import ./selfhosted.nix;
   econ-ingest = import ./econ-ingest.nix;
   econ-briefing = import ./econ-briefing.nix;
+  econ-web = import ./econ-web.nix;
 }
