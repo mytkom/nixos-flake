@@ -41,10 +41,10 @@ nix flake check  # evaluates all outputs, checks formatting
 
 ## Claude Code
 
-Installed through the `claude-code` Home Manager module from a dedicated `nixpkgs-claude` input, so it updates independently of the rest of the system:
+Installed through the `claude-code` Home Manager module from the `claude-code-nix` input ([sadjow/claude-code-nix](https://github.com/sadjow/claude-code-nix)), which follows Claude Code releases much faster than nixpkgs and updates independently of the rest of the system:
 
 ```sh
-nix flake update nixpkgs-claude   # bump Claude Code only
+nix flake update claude-code-nix  # bump Claude Code only
 home-manager switch --flake .#mytkom@<host>   # not needed on esprimo
 ```
 

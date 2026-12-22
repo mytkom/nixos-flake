@@ -1,17 +1,12 @@
-# Claude Code CLI, pinned by the separate `nixpkgs-claude` flake input.
-# Update only this tool with: nix flake update nixpkgs-claude
+# Claude Code CLI from the `claude-code-nix` flake input (sadjow/claude-code-nix).
+# Update only this tool with: nix flake update claude-code-nix
 {
   inputs,
   pkgs,
-  vars,
   ...
 }: {
   programs.claude-code = {
     enable = true;
-    package =
-      (import inputs.nixpkgs-claude {
-        inherit (pkgs.stdenv.hostPlatform) system;
-        config = vars.nixpkgsConfig;
-      }).claude-code;
+    package = inputs.claude-code-nix.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
   };
 }

@@ -4,9 +4,10 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
-    # Second nixpkgs pin used ONLY for claude-code, so it can be bumped alone:
-    #   nix flake update nixpkgs-claude
-    nixpkgs-claude.url = "github:nixos/nixpkgs/nixos-unstable";
+    # Claude Code from sadjow/claude-code-nix (tracks upstream releases within hours).
+    # Bump it alone with: nix flake update claude-code-nix
+    # Not following our nixpkgs keeps it on the pin its Cachix builds were made with.
+    claude-code-nix.url = "github:sadjow/claude-code-nix";
 
     # Likewise for codex:
     #   nix flake update nixpkgs-codex
