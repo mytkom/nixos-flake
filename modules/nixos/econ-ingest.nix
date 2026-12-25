@@ -158,6 +158,27 @@ in {
           "-${cfg.repoDir}/.venv/bin/econ-mcp sync"
         ];
       };
+      # Exit 1 of `company load` = notes or an unfinished piece, 2 = look at it: only 2 sends a failure notice.
+      econ-ingest-prices = mkOneshot "Warsaw closing prices" {
+        ExecStart = "${bin} company load gpw";
+        SuccessExitStatus = [1];
+      };
+      econ-ingest-reports-knf = mkOneshot "company reports: KNF, at most 100 requests a week" {
+        ExecStart = "${bin} company load knf --max-requests 100";
+        SuccessExitStatus = [1];
+      };
+      econ-ingest-reports-eu = mkOneshot "company reports: filings.xbrl.org" {
+        ExecStart = "${bin} company load xbrl_filings";
+        SuccessExitStatus = [1];
+      };
+      econ-ingest-reports-br = mkOneshot "company reports: CVM (Brazil)" {
+        ExecStart = "${bin} company load cvm";
+        SuccessExitStatus = [1];
+      };
+      econ-ingest-reports-kr = mkOneshot "company reports: OpenDART (Korea)" {
+        ExecStart = "${bin} company load dart";
+        SuccessExitStatus = [1];
+      };
       econ-ingest-brief = mkOneshot "econ-ingest daily briefing" {
         ExecStart = "${bin} lab daily${lib.optionalString cfg.llm " --llm"}";
       };
@@ -177,6 +198,11 @@ in {
 
     systemd.timers = {
       econ-ingest-maintenance = mkTimer "econ-ingest maintenance, 04:15" "*-*-* 04:15:00" {Persistent = true;};
+      econ-ingest-prices = mkTimer "Warsaw closing prices" ["Mon..Fri *-*-* 20:30:00" "Tue..Sat *-*-* 07:30:00"] {Persistent = true;};
+      econ-ingest-reports-knf = mkTimer "KNF reports, weekly" "Sat *-*-* 09:00:00" {Persistent = true;};
+      econ-ingest-reports-eu = mkTimer "filings.xbrl.org reports, weekly" "Sat *-*-* 11:00:00" {Persistent = true;};
+      econ-ingest-reports-br = mkTimer "CVM reports, weekly" "Sat *-*-* 15:00:00" {Persistent = true;};
+      econ-ingest-reports-kr = mkTimer "OpenDART reports, weekly" "Sat *-*-* 16:00:00" {Persistent = true;};
       econ-ingest-brief = mkTimer "Daily briefing, 06:30" "*-*-* 06:30:00" {Persistent = true;};
       econ-ingest-digest = mkTimer "Weekly alert digest, Monday 07:00" "Mon *-*-* 07:00:00" {Persistent = true;};
       econ-ingest-health = mkTimer "Hourly health checks" "hourly" {
